@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from '@/app/auth-provider'
+import { StartupGate } from '@/app/startup-gate'
 import { AppRoutes } from '@/routes/app-routes'
 
 export function App() {
@@ -11,7 +12,9 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <AppRoutes />
+          <StartupGate>
+            <AppRoutes />
+          </StartupGate>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

@@ -20,7 +20,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:5173 and select **API connection**, or run `curl --fail http://localhost:5173/api/health` to check the proxy. During development, Vite proxies `/api` to `http://localhost:3000` and strips the prefix. For example, `/api/auth/login` reaches NestJS at `/auth/login`.
+Open http://localhost:5173 to check API readiness and reach the login page. Open `/connection` directly for diagnostics, or run `curl --fail http://localhost:5173/api/health` to check the proxy. During development, Vite proxies `/api` to `http://localhost:3000` and strips the prefix. For example, `/api/auth/login` reaches NestJS at `/auth/login`.
 
 ### Environment
 
@@ -48,7 +48,7 @@ Vite exposes `VITE_*` variables to browser code. For deployment, configure the h
 
 | Directory         | Contents                                                               |
 | ----------------- | ---------------------------------------------------------------------- |
-| `src/app/`        | Query client, router and authentication providers.                     |
+| `src/app/`        | Startup check, query client, router and auth providers.                |
 | `src/routes/`     | Route definitions and authentication guard.                            |
 | `src/features/`   | Home, authentication, profiles, groups, wishes and API diagnostics.    |
 | `src/components/` | Responsive layout shell and shadcn/ui primitives.                      |
@@ -69,7 +69,8 @@ Wish cards show prices in the selected currency (UAH, EUR or USD) and open store
 
 ## Current API behavior
 
-- `POST /auth/register` returns `{ id, email, name }`. Call `POST /auth/login` to obtain an access token. Login returns HTTP 201.
+- `POST /auth/register` requires email, password and a nonblank name. It returns `{ id, email, name }`. Call `POST /auth/login` to obtain an access token. Login returns HTTP 201.
+- The registration form explains invalid input and flags an email already in use next to the email field. Multiple accounts can share a display name.
 - `GET /users/profile` returns `{ userId, email, name, birthday }`. Group responses use `id` for their nested users.
 - `POST /groups/:id/members` returns a pending invitation. Delete group, delete wish and unreserve wish return HTTP 204.
 - The auth provider persists the token in local storage. An HTTP 401 for the current session clears the token and redirects to `/login`. Cookie-based auth and OpenAPI type generation depend on future backend support.
@@ -77,7 +78,7 @@ Wish cards show prices in the selected currency (UAH, EUR or USD) and open store
 ## Check the frontend against the backend
 
 1. Open **API connection** to verify the health endpoint through the Vite proxy.
-2. Create two test accounts in separate browser sessions. In **Profile**, save a name and birthday, then reload to check persistence.
+2. Create two test accounts with names in separate browser sessions. In **Profile**, update the name and save a birthday, then reload to check persistence.
 3. Create a group and a wish as the first user. Invite the second user by email and accept the invitation in their **Groups** page. Pending invitations display a group ID because the API only returns the ID.
 4. As the second user, open the group, filter wishes by member, then reserve and cancel the first user's wish. Lists use paged endpoints automatically; create more than five items to exercise **Previous** and **Next**. Group member filters are horizontal chips; manage members and invitations under **Members & Settings**.
 5. As the owner, remove a member or transfer ownership. As a member, leave the group. Use the relevant owner session to delete the test group, then delete the test wishes and accounts.

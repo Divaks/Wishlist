@@ -59,7 +59,7 @@ describe("UsersService", () => {
         new QueryFailedError("INSERT", [], { code: "23505" } as any),
       );
       await expect(
-        service.create({ email: "a@b.com", password: "h" }),
+        service.create({ email: "a@b.com", password: "h", name: "Ann" }),
       ).rejects.toThrow(ConflictException);
     });
 
@@ -67,14 +67,14 @@ describe("UsersService", () => {
       const boom = new QueryFailedError("INSERT", [], { code: "08006" } as any);
       repo.save.mockRejectedValue(boom);
       await expect(
-        service.create({ email: "a@b.com", password: "h" }),
+        service.create({ email: "a@b.com", password: "h", name: "Ann" }),
       ).rejects.toBe(boom);
     });
 
     it("rethrows non-database errors untouched", async () => {
       repo.save.mockRejectedValue(new Error("network"));
       await expect(
-        service.create({ email: "a@b.com", password: "h" }),
+        service.create({ email: "a@b.com", password: "h", name: "Ann" }),
       ).rejects.toThrow("network");
     });
   });

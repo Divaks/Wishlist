@@ -18,41 +18,54 @@ const failing = async (cls: new () => object, plain: object) =>
 
 describe("DTO validation", () => {
   describe("CreateUserDto", () => {
-    it("accepts a valid payload (name optional)", async () => {
-      expect(
-        await failing(CreateUserDto, {
-          email: "a@b.com",
-          password: "password123",
-        }),
-      ).toEqual([]);
+    const valid = {
+      email: "a@b.com",
+      password: "password123",
+      name: "Ann",
+    };
+
+    it("accepts a valid payload and trims the name", async () => {
+      const dto = plainToInstance(CreateUserDto, { ...valid, name: " Ann " });
+      expect(await validate(dto)).toEqual([]);
+      expect(dto.name).toBe("Ann");
     });
-    it("rejects bad email and short password", async () => {
-      expect(
-        (
-          await failing(CreateUserDto, { email: "nope", password: "123" })
-        ).sort(),
-      ).toEqual(["email", "password"]);
+
+    it("explains which registration fields failed validation", async () => {
+      const dto = plainToInstance(CreateUserDto, {
+        ...valid,
+        email: "nope",
+        password: "123",
+        name: " ",
+      });
+      const errors = await validate(dto);
+      expect(errors.map(({ constraints }) => constraints)).toEqual([
+        { isEmail: "Enter a valid email address." },
+        { minLength: "Use at least 8 characters for your password." },
+        { minLength: "Enter your name." },
+      ]);
     });
-    it("rejects a non-string name", async () => {
-      expect(
-        await failing(CreateUserDto, {
-          email: "a@b.com",
-          password: "password123",
-          name: 5,
-        }),
-      ).toEqual(["name"]);
-    });
+
+    it.each([undefined, null, "", "   ", 5])(
+      "rejects an invalid name (%p)",
+      async (name) => {
+        expect(await failing(CreateUserDto, { ...valid, name })).toEqual([
+          "name",
+        ]);
+      },
+    );
+
     it("rejects password too short (min 8)", async () => {
       expect(
-        await failing(CreateUserDto, { email: "a@b.com", password: "short" }),
+        await failing(CreateUserDto, { ...valid, password: "short" }),
       ).toEqual(["password"]);
     });
+
     it("rejects password too long (max 72)", async () => {
-      const longPass = "a".repeat(73);
       expect(
-        await failing(CreateUserDto, { email: "a@b.com", password: longPass }),
+        await failing(CreateUserDto, { ...valid, password: "a".repeat(73) }),
       ).toEqual(["password"]);
     });
+
     it("rejects name too long (max 100)", async () => {
       const longName = "a".repeat(101);
       expect(

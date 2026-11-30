@@ -277,7 +277,10 @@ it('shows notifications for wish creation, failed updates, successful updates an
   )
   const user = userEvent.setup()
   openProtectedPage('/wishlist')
-  await user.type(screen.getByRole('textbox', { name: 'Title' }), wish.title)
+  await user.type(
+    await screen.findByRole('textbox', { name: 'Title' }),
+    wish.title,
+  )
   await user.clear(screen.getByRole('spinbutton', { name: 'Price' }))
   await user.type(screen.getByRole('spinbutton', { name: 'Price' }), '12')
   await user.selectOptions(
@@ -361,7 +364,7 @@ it('preserves the group creation notification after navigating to details', asyn
   const user = userEvent.setup()
   openProtectedPage('/groups')
   await user.type(
-    screen.getByRole('textbox', { name: 'Group name' }),
+    await screen.findByRole('textbox', { name: 'Group name' }),
     'Gift group',
   )
   await user.click(screen.getByRole('button', { name: 'Create group' }))
@@ -610,7 +613,10 @@ it('keeps failed wish creation on the form and displays the server error', async
   )
   const user = userEvent.setup()
   openProtectedPage('/wishlist')
-  await user.type(screen.getByRole('textbox', { name: 'Title' }), 'Camera')
+  await user.type(
+    await screen.findByRole('textbox', { name: 'Title' }),
+    'Camera',
+  )
   await user.click(screen.getByRole('button', { name: 'Create wish' }))
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Cannot create this wish.',
@@ -860,7 +866,10 @@ it('keeps the saved wish after a failed photo upload and retries without creatin
   const user = userEvent.setup()
   const photo = new File(['test bytes'], 'camera.png', { type: 'image/png' })
   openProtectedPage('/wishlist')
-  await user.type(screen.getByRole('textbox', { name: 'Title' }), wish.title)
+  await user.type(
+    await screen.findByRole('textbox', { name: 'Title' }),
+    wish.title,
+  )
   await user.upload(screen.getByLabelText('Wish photo (optional)'), photo)
   expect(screen.getByAltText('Selected photo preview')).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Create wish' }))

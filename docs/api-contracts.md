@@ -11,7 +11,7 @@ OpenAPI support.
 | Operation | Contract |
 | --- | --- |
 | `GET /health` | Public. Returns `{ status: "ok", timestamp }`. |
-| `POST /auth/register` | Public. Accepts email, password and optional name. Returns 201 with `{ id, email, name }`. |
+| `POST /auth/register` | Public. Requires email, password and a name of 1–100 characters after trimming. Returns 201 with `{ id, email, name }`, 400 with validation messages, or 409 for an email already in use. |
 | `POST /auth/login` | Public. Accepts email and password. Returns 201 with `{ accessToken }`. |
 | `GET /users/profile` | Returns `{ userId, email, name, birthday }`. |
 | `PATCH /users/profile` | Update allowed profile fields. Birthday accepts `YYYY-MM-DD` or null. The response uses `id`. |

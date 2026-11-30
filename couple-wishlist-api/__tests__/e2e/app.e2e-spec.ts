@@ -85,8 +85,9 @@ describe("PostgreSQL wishlist API", () => {
     const credentials = { email, password: "long-passphrase" };
     const registration = await api()
       .post("/auth/register")
-      .send(credentials)
+      .send({ ...credentials, name: "  Gift giver  " })
       .expect(201);
+    expect(registration.body.name).toBe("Gift giver");
     expect(registration.body.password).toBeUndefined();
     const login = await api().post("/auth/login").send(credentials).expect(201);
     return {
@@ -143,18 +144,33 @@ describe("PostgreSQL wishlist API", () => {
   });
   it("validates credentials and rejects unauthenticated access", async () => {
     await api().get("/groups").expect(401);
-    await api()
+    const invalidRegistration = await api()
       .post("/auth/register")
-      .send({ email: "invalid", password: "short" })
+      .send({ email: "invalid", password: "short", name: " " })
       .expect(400);
+    expect(invalidRegistration.body).toMatchObject({
+      message: [
+        "Enter a valid email address.",
+        "Use at least 8 characters for your password.",
+        "Enter your name.",
+      ],
+    });
     await api()
       .post("/auth/login")
       .send({ email: "missing@example.org", password: "wrong" })
       .expect(401);
+    await api()
+      .post("/auth/register")
+      .send({ email: "missing-name@example.org", password: "long-passphrase" })
+      .expect(400);
     const user = await account();
     await api()
       .post("/auth/register")
-      .send({ email: user.email, password: "long-passphrase" })
+      .send({
+        email: user.email,
+        password: "long-passphrase",
+        name: "Gift giver",
+      })
       .expect(409);
     await api()
       .patch("/users/profile")
