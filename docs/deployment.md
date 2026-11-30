@@ -97,8 +97,14 @@ with both storage variables unset.
 Render supplies `PORT`. The API binds that port on `0.0.0.0` and runs migrations
 before serving traffic. Record the assigned Render origin, for example
 `https://wishlist-api.onrender.com`. Open that origin's `/health` endpoint
-and expect HTTP 200 with a `status` of `ok`. A Free service may take time to
-wake after inactivity. [Render Free services](https://render.com/docs/free)
+and expect HTTP 200 with a `status` of `ok`. Free web services spin down after
+15 minutes without inbound traffic and usually take about a minute to wake on
+the next request. [Render Free services](https://render.com/docs/free)
+
+On startup, the frontend calls `/health` and shows a wake-up screen while the
+API starts. It retries temporary errors for up to two minutes, then offers
+**Try again** and a link to **API connection**. Login and registration are
+available as soon as the API reports ready.
 
 ### 3. Create the Cloudflare Pages frontend
 
@@ -139,8 +145,10 @@ serves the SPA for direct requests to routes such as `/connection` and
 2. Open **API connection** on Pages and confirm it reports a healthy API. In
    the browser network panel, check that the health request reaches the Render
    HTTPS origin with no `/api` prefix and succeeds without a CORS error.
-3. Open the Pages `/login` URL directly in a private browser window and
-   reload it. Confirm the React sign-in page renders both times.
+3. After the Free API has been idle for at least 15 minutes, open the Pages
+   home URL in a private browser window. Confirm the wake-up screen appears,
+   then advances to `/login` once the API responds. Open `/register` directly
+   and confirm it loads after the readiness check.
 4. Register a test account on the fresh deployment and sign in. On **My
    wishes**, create a wish and reload the page. Confirm the signed-in
    session and saved wish are still present.

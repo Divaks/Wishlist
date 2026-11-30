@@ -31,7 +31,10 @@ share the typography and color tokens in [index.css](../wishlist-web/src/index.c
 `/`, `/connection`, `/login` and `/register`. Signed-in users visiting auth
 pages go to `/`. The profile, group list and detail, and wishlist list and
 detail routes require a token via `ProtectedRoute`. Unknown URLs redirect to
-`/`. The connection page checks the API's public health endpoint.
+`/`. On startup, [StartupGate](../wishlist-web/src/app/startup-gate.tsx)
+waits for the public health endpoint. An anonymous visit to `/` then opens
+`/login`, and direct links and saved sessions follow the usual route rules.
+The connection page remains accessible during an outage and runs its own check.
 
 ## Integration
 
