@@ -28,30 +28,32 @@ openssl rand -hex 32
 
 Запишіть згенероване значення в `JWT_SECRET` у кореневому `.env`. Для типового запуску залиште `PORT=3000`, `DB_HOST=localhost` і `DB_PORT=5432`. Встановіть локальний пароль у `DB_PASSWORD`. Compose використовує `DB_USERNAME`, `DB_PASSWORD` і `DB_NAME` під час першої ініціалізації тому. Для наявного тому використовуйте його поточні облікові дані й назву БД.
 
+### 2. Встановіть залежності та запустіть застосунки
+
+У корені репозиторію виберіть Node.js 22. Якщо ви використовуєте NVM:
+
 ```bash
-docker compose up -d postgres
-docker compose exec postgres pg_isready
-cd couple-wishlist-api
-npm ci
-npm run start:dev
+nvm install "$(cat wishlist-web/.nvmrc)"
+nvm use "$(cat wishlist-web/.nvmrc)"
 ```
+
+Підготуйте залежності та конфігурацію фронтенду:
+
+```bash
+npm --prefix couple-wishlist-api ci
+npm --prefix wishlist-web ci
+cp -n wishlist-web/.env.example wishlist-web/.env.local
+```
+
+Під час кожного наступного запуску виконуйте з кореня:
+
+```bash
+bash scripts/dev.sh
+```
+
+Скрипт запускає PostgreSQL, чекає на його готовність і запускає API та фронтенд з позначками `[api]` і `[web]` у логах. Натисніть Ctrl+C, щоб зупинити обидва застосунки. PostgreSQL продовжить працювати. Відкрийте `http://localhost:5173`. Vite перенаправляє `/api/*` на `http://localhost:3000` і прибирає префікс `/api`. За стандартної конфігурації браузер працює через той самий origin і зміна `CORS_ORIGIN` не потрібна.
 
 Під час старту TypeORM застосовує міграції. Змінні процесу мають пріоритет над файлами конфігурації. Для запуску зібраного API використовуйте `npm run build` і `npm run start:prod`.
-
-### 2. Запустіть фронтенд
-
-У другому терміналі від кореня репозиторію:
-
-```bash
-cd wishlist-web
-nvm install
-nvm use
-npm ci
-cp .env.example .env.local
-npm run dev
-```
-
-Команди `nvm` потрібні, якщо ви використовуєте цей менеджер версій Node. Відкрийте `http://localhost:5173`. Vite перенаправляє `/api/*` на `http://localhost:3000` і прибирає префікс `/api`. Тому за стандартної конфігурації браузер працює через той самий origin і зміна `CORS_ORIGIN` не потрібна.
 
 ### 3. Перевірте з’єднання
 
@@ -85,7 +87,7 @@ curl --fail http://localhost:5173/api/health
 
 Фронтенд запускає `npm run typecheck`, `npm run lint`, `npm test` і `npm run build` у `wishlist-web/`. Vitest використовує MSW для HTTP-запитів. Щоб перевірити форматування, запустіть `npm run format:check`.
 
-У каталозі API виконайте `npm run lint`, `npm test -- --runInBand --coverage`, `npm run build` і `npm run test:e2e -- --runInBand`. Для E2E задайте змінні підключення PostgreSQL у середовищі процесу. Використовуйте тестовий сервер і роль із правом CREATEDB. Набір створює й видаляє окрему БД з випадковим ім’ям.
+Для перевірок API з тією самою версією Node.js, що й у CI, виконайте `nvm install 24` та `nvm use 24`. У каталозі API виконайте `npm run lint`, `npm test -- --runInBand --coverage`, `npm run build` і `npm run test:e2e -- --runInBand`. Для E2E задайте змінні підключення PostgreSQL у середовищі процесу. Використовуйте тестовий сервер і роль із правом CREATEDB. Набір створює й видаляє окрему БД з випадковим ім’ям.
 
 ### Перевірка живого API
 
