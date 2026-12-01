@@ -17,13 +17,19 @@ import type {
 } from '@/types/api'
 
 const loginSchema = z.object({
-  email: z.email('Enter a valid email address.').max(255),
+  email: z
+    .email('Enter a valid email address.')
+    .max(255, 'Use 255 characters or fewer for your email address.'),
   password: z.string().min(1, 'Enter your password.'),
-  name: z.string().optional(),
+  name: z.string(),
 })
 
 const registerSchema = loginSchema.extend({
-  name: z.string().trim().max(100, 'Use 100 characters or fewer.').optional(),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Enter your name.')
+    .max(100, 'Use 100 characters or fewer.'),
   password: z
     .string()
     .min(8, 'Use at least 8 characters.')
@@ -35,7 +41,7 @@ const registerSchema = loginSchema.extend({
 
 type AuthFieldProps = Pick<
   ComponentProps<typeof Input>,
-  'type' | 'autoComplete' | 'required'
+  'type' | 'autoComplete'
 > & {
   label: string
   field: UseFormRegisterReturn
@@ -48,21 +54,17 @@ function AuthField({ field, label, error, ...inputProps }: AuthFieldProps) {
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>
-        {label}
-        {!inputProps.required && (
-          <span className="font-normal text-muted-foreground">(optional)</span>
-        )}
-      </Label>
+      <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
+        required
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         {...inputProps}
         {...field}
       />
       {error && (
-        <p id={errorId} className="text-sm text-destructive">
+        <p id={errorId} role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
@@ -90,17 +92,14 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     resolver: zodResolver(isRegister ? registerSchema : loginSchema),
     defaultValues: {
       email: registeredEmail ?? '',
+      name: '',
     },
   })
 
   const submit = handleSubmit(async ({ email, password, name }) => {
     try {
       if (isRegister) {
-        const body: RegisterRequest = {
-          email,
-          password,
-          ...(name ? { name } : {}),
-        }
+        const body: RegisterRequest = { email, password, name }
         await api<RegisterResponse>('/auth/register', {
           method: 'POST',
           json: body,
@@ -126,9 +125,24 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         error.status === 409 &&
         isRegister
       ) {
-        setError('root', {
-          message: 'An account already uses this email. Log in to continue.',
+        setError('email', {
+          type: 'server',
+          message:
+            'An account already uses this email. Log in or use a different email address.',
         })
+      } else if (isRegister) {
+        let message = 'Account creation failed. Please try again.'
+        if (error instanceof ApiError && error.status === 400) {
+          message =
+            error.detail ??
+            'Check your name, email, and password, then try again.'
+        } else if (error instanceof ApiError && error.status === 429) {
+          message = 'Too many attempts. Wait a moment before trying again.'
+        } else if (error instanceof TypeError) {
+          message =
+            'Couldn’t reach the server. Check your connection and try again.'
+        }
+        setError('root', { message })
       } else {
         setError('root', { message: 'Something went wrong. Please try again.' })
       }
@@ -170,7 +184,6 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 label="Email"
                 type="email"
                 autoComplete="email"
-                required
                 field={register('email')}
                 error={errors.email?.message}
               />
@@ -178,7 +191,6 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 label="Password"
                 type="password"
                 autoComplete={isRegister ? 'new-password' : 'current-password'}
-                required
                 field={register('password')}
                 error={errors.password?.message}
               />

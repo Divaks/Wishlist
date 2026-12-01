@@ -99,7 +99,11 @@ describe("AuthService", () => {
       (bcryptMock.hash as jest.Mock).mockResolvedValue("hashed");
       usersService.create.mockRejectedValue(new Error("duplicate key"));
       await expect(
-        service.register({ email: "a@b.com", password: "secret1" }),
+        service.register({
+          email: "a@b.com",
+          password: "secret1",
+          name: "Ann",
+        }),
       ).rejects.toThrow("duplicate key");
     });
   });

@@ -1,6 +1,6 @@
+import { Transform } from "class-transformer";
 import {
   IsEmail,
-  IsOptional,
   IsString,
   MinLength,
   MaxLength,
@@ -8,17 +8,24 @@ import {
 } from "class-validator";
 
 export class CreateUserDto {
-  @IsEmail()
-  @MaxLength(255)
+  @IsEmail({}, { message: "Enter a valid email address." })
+  @MaxLength(255, {
+    message: "Use 255 characters or fewer for your email address.",
+  })
   email: string;
 
-  @IsString()
-  @MinLength(8, { message: "Password must be at least 8 characters" })
-  @IsByteLength(0, 72, { message: "Password must be at most 72 UTF-8 bytes" })
+  @IsString({ message: "Enter a password." })
+  @MinLength(8, { message: "Use at least 8 characters for your password." })
+  @IsByteLength(0, 72, {
+    message: "Use a password of 72 UTF-8 bytes or fewer.",
+  })
   password: string;
 
-  @IsString()
-  @IsOptional()
-  @MaxLength(100)
-  name?: string;
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === "string" ? value.trim() : value,
+  )
+  @IsString({ message: "Enter your name." })
+  @MinLength(1, { message: "Enter your name." })
+  @MaxLength(100, { message: "Use 100 characters or fewer for your name." })
+  name: string;
 }

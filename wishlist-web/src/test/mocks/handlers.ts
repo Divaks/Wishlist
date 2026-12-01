@@ -4,6 +4,9 @@ import type { LoginResponse, Group, Page } from '@/types/api'
 export const mockAccessToken = 'mock-access-token'
 
 export const handlers = [
+  http.get('*/api/health', () =>
+    HttpResponse.json({ status: 'ok', timestamp: new Date().toISOString() }),
+  ),
   http.post('*/api/auth/login', () =>
     HttpResponse.json<LoginResponse>(
       { accessToken: mockAccessToken },

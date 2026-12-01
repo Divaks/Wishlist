@@ -7,7 +7,7 @@ workflows describe current behavior in the services.
 
 | Operation | Actor and effect |
 | --- | --- |
-| Register | A new account has its own UUID. Email is normalized to lowercase and unique. Login is a separate operation. |
+| Register | A new account requires a nonblank name and has its own UUID. Email is normalized to lowercase and unique. Login is a separate operation. |
 | Read or update a profile | The signed-in account acts on its own profile. Birthday is an optional calendar date and can be cleared. |
 | Create a group | A signed-in user becomes its first member and owner in one transaction. |
 | Read a group or its wishes | Current members have access. The member-specific wish list also requires the target to be a member of that group. |

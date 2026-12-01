@@ -60,7 +60,7 @@ export interface LoginResponse {
 }
 
 export interface RegisterRequest extends LoginRequest {
-  name?: string | null
+  name: string
 }
 
 export type RegisterResponse = Pick<User, 'id' | 'email' | 'name'>
