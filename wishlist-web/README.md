@@ -67,6 +67,9 @@ Wish cards show prices in the selected currency (UAH, EUR or USD) and open store
 - Sign in to access `/profile`, `/groups`, `/groups/:groupId`, `/wishlist`, and `/wishlist/:wishId`.
 - The frontend attaches the bearer token to API requests. NestJS enforces group membership, ownership, and reservation rules.
 
+On narrow screens, signed-in users switch between My wishes, Groups and Profile
+using the floating bottom bar. Wider screens show these links in the header.
+
 ## Current API behavior
 
 - `POST /auth/register` requires email, password and a nonblank name. It returns `{ id, email, name }`. Call `POST /auth/login` to obtain an access token. Login returns HTTP 201.

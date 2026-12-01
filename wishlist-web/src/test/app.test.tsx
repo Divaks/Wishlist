@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { expect, it, vi } from 'vitest'
@@ -119,7 +119,21 @@ it('opens login from the root, restores the session, and signs out', async () =>
   ).toBeVisible()
   expect(localStorage.getItem('wishlist.accessToken')).toBe(mockAccessToken)
 
-  await user.click(screen.getByRole('link', { name: 'View groups' }))
+  const navigation = within(screen.getByRole('navigation', { name: 'Main' }))
+  await user.click(navigation.getByRole('link', { name: 'My wishes' }))
+  expect(navigation.getByRole('link', { name: 'My wishes' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  expect(navigation.getByRole('link', { name: 'Profile' })).toHaveAttribute(
+    'href',
+    '/profile',
+  )
+  await user.click(navigation.getByRole('link', { name: 'Groups' }))
+  expect(navigation.getByRole('link', { name: 'Groups' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
   expect(screen.getByRole('heading', { name: 'Groups' })).toBeVisible()
   app.unmount()
   render(<App />)
@@ -128,6 +142,7 @@ it('opens login from the root, restores the session, and signs out', async () =>
   await user.click(screen.getByRole('button', { name: 'Sign out' }))
   expect(await screen.findByRole('heading', { name: 'Log in' })).toBeVisible()
   expect(window.location.pathname).toBe('/login')
+  expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
   expect(localStorage.getItem('wishlist.accessToken')).toBeNull()
   await user.click(screen.getByRole('link', { name: 'Wishlist' }))
   expect(
